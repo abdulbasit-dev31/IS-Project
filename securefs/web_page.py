@@ -1,4 +1,5 @@
-<!DOCTYPE html>
+"""HTML page served by app.py (kept in a module so it is always bundled)."""
+PAGE = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -92,8 +93,22 @@
     <table id="chainTable"></table>
     <button class="btn secondary" id="resetBtn">Reset server keys &amp; chain</button>
   </div>
-  <p class="status" id="status">Choose a task on the left.</p>
-  <pre id="out"></pre>
+  <p class="status" id="status">Choose a task on the left. Each button runs the real Python code on the server.</p>
+  <pre id="out"><span class="ban">Welcome! What this system does</span>
+
+  Alice sends a file to Bob over an untrusted network. The system:
+  <span class="pass">[1]</span> encrypts the file      AES-256-GCM or ChaCha20-Poly1305 (authenticated encryption)
+  <span class="pass">[2]</span> protects the key       RSA-OAEP or X25519 ECDH + HKDF
+  <span class="pass">[3]</span> proves the sender      RSA-PSS digital signature + X.509 certificate from a test CA
+  <span class="pass">[4]</span> checks integrity       SHA-256 before sending and after decryption
+  <span class="pass">[5]</span> records the event      blockchain-style audit chain (tamper-evident)
+
+<span class="sec">Suggested order for the demonstration</span>
+  1. Task 1 to Task 8 (left)       one button per marked task in the brief
+  2. Complete demonstration        the full alice to bob workflow
+  3. Security tests                7 attacks, all must be detected
+  4. Share your own file           upload any file, optionally simulate an attacker
+  5. View audit chain              see every recorded event and its validation</pre>
 </main>
 </div>
 <footer>Academic prototype. Keys are generated fresh on the server and protected with a random per-instance passphrase. Classical ciphers, toy RSA and ElGamal are educational only.</footer>
@@ -159,3 +174,4 @@ document.getElementById('resetBtn').onclick = async () => { await fetch('/api/re
 </script>
 </body>
 </html>
+"""

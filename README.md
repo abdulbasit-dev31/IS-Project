@@ -78,15 +78,15 @@ python -m unittest discover -s tests -t . -v
 
 ### Web version (Vercel)
 
-`api/index.py` is a small Flask app over the same demo code. It has one button per task, a
+`app.py` is a small Flask app over the same demo code. It has one button per task, a
 "share your own file" form with optional attack simulation, and an audit-chain viewer.
 
 ```bash
 pip install -r requirements.txt
-python api/index.py            # open http://localhost:5000
+python app.py                  # open http://localhost:5000
 ```
 
-On Vercel it deploys with no extra settings (`vercel.json` sends every route to `api/index.py`).
+On Vercel it deploys with no extra settings: Vercel finds the Flask `app` in `app.py` automatically.
 Keys live in the function's temporary directory, and the key-store passphrase is random for each server instance.
 
 ### Google Colab
@@ -135,9 +135,8 @@ Package file `outbox/<file>.<id>.ssp.json`:
 ```
 SecureFileSharing/
 ├── main.py                 menu-driven interface and --demo runner
-├── api/index.py            Flask web front end (Vercel serverless function)
-├── web/index.html          web page
-├── vercel.json             Vercel routing
+├── app.py                  Flask web front end (deployed on Vercel)
+├── vercel.json             Vercel function settings
 ├── notebook/               Google Colab notebook
 ├── requirements.txt
 ├── securefs/

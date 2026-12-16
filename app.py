@@ -1,5 +1,7 @@
 """Web front end (Flask) for the Secure File Sharing project, deployable on Vercel.
 
+Vercel detects the Flask app named `app` in this root app.py automatically.
+
 Every button runs the same demonstration code as the command-line version and
 shows its console output. Keys, certificates and the audit chain live in a
 temporary directory; the key-store passphrase is random per server instance
@@ -14,16 +16,17 @@ import tempfile
 import threading
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 os.environ.setdefault("SSP_DATA_DIR", os.path.join(tempfile.gettempdir(), "ssp_web"))
 os.environ.setdefault("SSP_PASSPHRASE", secrets.token_hex(16))
 os.environ.pop("FORCE_COLOR", None)
 os.environ["NO_COLOR"] = "1"
 
-from flask import Flask, jsonify, request, send_file  # noqa: E402
+from flask import Flask, Response, jsonify, request  # noqa: E402
 
 from securefs import blockchain, demos, hashing, keystore as ks, pki, symmetric, workflow  # noqa: E402
+from securefs.web_page import PAGE  # noqa: E402
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024        # 2 MB uploads
@@ -57,7 +60,7 @@ def _ensure_pki():
 
 @app.get("/")
 def index():
-    return send_file(ROOT / "web" / "index.html")
+    return Response(PAGE, mimetype="text/html")
 
 
 @app.post("/api/run/<name>")
