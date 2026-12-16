@@ -1,0 +1,56 @@
+
+==============================================================================
+  COMPLETE DEMONSTRATION - Sender to Receiver workflow
+==============================================================================
+
+--- SENDER alice: AES-256-GCM + RSA-OAEP-SHA256 ------------------------------
+  [PASS] Receiver certificate (bob, RSA-3072) - Signed by trusted CA: ok; Within validity period: ok; Identity matches: ok; End-entity (not a CA): ok
+  SHA-256(original)        : 62571416d6ac6d3309ad6bfc27e10342a4d7c1603edee243dac1aa8e90c3220e
+  File key (CSPRNG, 256b)  : e5bec6afe3b7f893... (never stored in clear)
+  RSA-OAEP wrapped key     : nxHHq5ISsFmNaOVf87Ekmo+aFjyDSMPAMMROuZIxMEuP... (384 bytes)
+  AES-256-GCM              : nonce 58353869d755be181f0dbfd6, ciphertext 765 bytes (incl. 16-byte tag)
+  RSA-PSS signature        : cc995b9a28e9b758c0262780f335da2fb034fb68943c... (384 bytes)
+  Package written          : data/outbox/project_report.txt.1bdb5d8c.ssp.json
+  Audit block #1 added      : 00012cd455a709799eceb93f46ac774e...
+
+--- RECEIVER bob -------------------------------------------------------------
+  [PASS] Package addressed to me - receiver field = bob
+  [PASS] Sender certificate (alice) - Signed by trusted CA: ok; Within validity period: ok; Identity matches: ok; End-entity (not a CA): ok
+  [PASS] RSA-PSS signature (sender authenticity) - header + ciphertext hash signed by alice
+  [PASS] File key recovered (RSA-OAEP-SHA256)
+  [PASS] AES-256-GCM decryption + tag check - 749 bytes
+  SHA-256 (sender)         : 62571416d6ac6d3309ad6bfc27e10342a4d7c1603edee243dac1aa8e90c3220e
+  SHA-256 (recomputed)     : 62571416d6ac6d3309ad6bfc27e10342a4d7c1603edee243dac1aa8e90c3220e
+  [PASS] SHA-256 integrity - MATCH
+  Decrypted file saved     : data/inbox/bob_received_project_report.txt
+  Audit block #2 added      : FILE_RECEIVED_VERIFIED 0002cda6deb6568c9fa20d4a...
+  [PASS] Audit chain validation - 3 blocks
+  [PASS] Received file byte-identical to original
+
+--- SENDER alice: ChaCha20-Poly1305 + X25519-ECDH+HKDF-SHA256 ----------------
+  [PASS] Receiver certificate (bob, X25519) - Signed by trusted CA: ok; Within validity period: ok; Identity matches: ok; End-entity (not a CA): ok
+  SHA-256(original)        : 62571416d6ac6d3309ad6bfc27e10342a4d7c1603edee243dac1aa8e90c3220e
+  Ephemeral X25519 public  : 80fb6958d4e0bdf6cd868971b4f1b36c43d88b956121f775ec7b479c9bc9f768
+  HKDF-SHA256 file key     : 09943bc43ee2ed73... (never stored in clear)
+  ChaCha20-Poly1305        : nonce 69c0b95b950ecd7561b40df9, ciphertext 765 bytes (incl. 16-byte tag)
+  RSA-PSS signature        : 5ab3f0d2ffe269666dc97abc1f0dcf04b6e827913203... (384 bytes)
+  Package written          : data/outbox/project_report.txt.38d13e4e.ssp.json
+  Audit block #3 added      : 000dae04f42f41273288c34413bba04c...
+
+--- RECEIVER bob -------------------------------------------------------------
+  [PASS] Package addressed to me - receiver field = bob
+  [PASS] Sender certificate (alice) - Signed by trusted CA: ok; Within validity period: ok; Identity matches: ok; End-entity (not a CA): ok
+  [PASS] RSA-PSS signature (sender authenticity) - header + ciphertext hash signed by alice
+  [PASS] File key recovered (X25519-ECDH+HKDF-SHA256)
+  [PASS] ChaCha20-Poly1305 decryption + tag check - 749 bytes
+  SHA-256 (sender)         : 62571416d6ac6d3309ad6bfc27e10342a4d7c1603edee243dac1aa8e90c3220e
+  SHA-256 (recomputed)     : 62571416d6ac6d3309ad6bfc27e10342a4d7c1603edee243dac1aa8e90c3220e
+  [PASS] SHA-256 integrity - MATCH
+  Decrypted file saved     : data/inbox/bob_received_project_report.txt
+  Audit block #4 added      : FILE_RECEIVED_VERIFIED 000a4b5a8d88956f9005e642...
+  [PASS] Audit chain validation - 5 blocks
+  [PASS] Received file byte-identical to original
+
+--- Audit chain --------------------------------------------------------------
+  5 blocks in audit_chain.json; last hash 000a4b5a8d88956f9005e642a92b5212...
+  [PASS] Audit chain VALID

@@ -1,0 +1,6 @@
+docs/
+notebook/
+tests/
+data/
+__pycache__/
+*.zip

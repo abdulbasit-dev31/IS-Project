@@ -1,0 +1,41 @@
+
+==============================================================================
+  TASK 2 - File Encryption: Stream & Block Ciphers
+==============================================================================
+  Selected file             : project_report.txt (749 bytes)
+  SHA-256                   : 62571416d6ac6d3309ad6bfc27e10342a4d7c1603edee243dac1aa8e90c3220e
+
+--- (a) Stream cipher: raw ChaCha20 = plaintext XOR keystream ----------------
+  Key (os.urandom, 256b)    : 871b569e3fbfd2fb... (32 bytes)
+  Counter||nonce (128b)     : 000000000f1af53e1ec10348bf0feb10
+  First 16 plaintext bytes  : 434f4e464944454e5449414c202d2051
+  First 16 keystream bytes  : 121873a495f3afd7683c8a5f5ddbb8ad
+  First 16 ciphertext       : 51573de2dcb7ea993c75cb137df698fc
+  [PASS] ciphertext = plaintext XOR keystream
+  [PASS] Receiver XORs same keystream -> original recovered
+  [FAIL] Bit-flip in ciphertext -> plaintext byte 0 silently changed 0x43 -> 0x42 (NO integrity!)
+  * That malleability is why files are protected with AEAD below (Poly1305 / GCM tag).
+
+--- (b) AES-256-GCM  (block cipher, counter mode + GHASH) --------------------
+  Key (fresh, 256-bit)      : 4b93a45e34b94226... (32 bytes)
+  Nonce (fresh, 96-bit)     : a8f94854cc4f0862e9d9d86e
+  Ciphertext                : a0f6bee33d523be4a97c90cf... (749 bytes)
+  Auth tag (128-bit)        : a9114b8c534b734b4cec9bda248baab7
+  Encrypted file            : project_report.txt.aes.enc (777 bytes, 0.95 ms)
+  [PASS] Receiver decrypted file == original (SHA-256 62571416d6ac6d33...)
+  [PASS] Wrong key            -> InvalidTag, decryption refused
+  [PASS] 1 bit flipped in data -> InvalidTag, decryption refused
+  [PASS] Modified header (AAD) -> InvalidTag, decryption refused
+  [PASS] Re-using the same nonce with this key -> refused (NonceReuseError)
+
+--- (b) ChaCha20-Poly1305  (stream cipher + Poly1305 MAC) --------------------
+  Key (fresh, 256-bit)      : da91569561e44a1f... (32 bytes)
+  Nonce (fresh, 96-bit)     : 2d8315642e1496a383aefc3f
+  Ciphertext                : 7377a252d8a7e6f909ec2fc8... (749 bytes)
+  Auth tag (128-bit)        : 61c2aafe3bafab13e5091de0b0e3d65c
+  Encrypted file            : project_report.txt.chacha20.enc (777 bytes, 0.02 ms)
+  [PASS] Receiver decrypted file == original (SHA-256 62571416d6ac6d33...)
+  [PASS] Wrong key            -> InvalidTag, decryption refused
+  [PASS] 1 bit flipped in data -> InvalidTag, decryption refused
+  [PASS] Modified header (AAD) -> InvalidTag, decryption refused
+  [PASS] Re-using the same nonce with this key -> refused (NonceReuseError)

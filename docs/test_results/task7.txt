@@ -1,0 +1,30 @@
+
+==============================================================================
+  TASK 7 - Blockchain-Based Audit Record
+==============================================================================
+
+--- Chain with 4 blocks (PoW difficulty 3) -----------------------------------
+  #0 GENESIS
+      prev_hash: 0000000000000000000000000000000000000000...
+      hash     : 00096bd5b009940da3e960992622b6c1ff7ba4bc...  nonce=1792
+  #1 alice -> bob: project_report.txt
+      prev_hash: 00096bd5b009940da3e960992622b6c1ff7ba4bc...
+      hash     : 0006d15b04d5207bf50b6afe8daf64a8adbfcca1...  nonce=10214
+  #2 bob -> alice: budget.csv
+      prev_hash: 0006d15b04d5207bf50b6afe8daf64a8adbfcca1...
+      hash     : 000ffe1ee0022ed5d6fb752aa57569fb3fceecc4...  nonce=1435
+  #3 alice -> bob: design.pdf
+      prev_hash: 000ffe1ee0022ed5d6fb752aa57569fb3fceecc4...
+      hash     : 000c36eea7ace043d12e7487c57d5ee56c590e0a...  nonce=244
+  [PASS] Chain validation: VALID (all hashes and links correct)
+
+--- Attack 1: change receiver of block #1 from bob to mallory ----------------
+  [PASS] Chain validation: INVALID - tampering detected
+    -> Block 1: stored hash 0006d15b04d5207b... != recomputed 4a9d16a9daf58d33... (block contents altered)
+
+--- Attack 2: attacker also recomputes block #1 hash -------------------------
+  [PASS] Still INVALID - block #2's previous_hash no longer matches
+    -> Block 2: previous_hash does not match block 1 hash (chain link broken)
+  * To hide the change the attacker must re-mine EVERY later block; keeping a copy of
+  * the latest hash elsewhere (or distributing the chain) makes that detectable too.
+  [PASS] Original chain restored -> VALID again

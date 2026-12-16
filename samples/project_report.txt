@@ -1,0 +1,22 @@
+CONFIDENTIAL - Quarterly Project Report (Sample input file)
+==========================================================
+Department : Research & Development
+Prepared by: Alice (Project Lead)
+Recipient  : Bob (Finance)
+
+1. Summary
+The prototype secure file-sharing system was completed on schedule.
+All files exchanged between departments are now encrypted with
+authenticated encryption, signed by the sender and logged in a
+tamper-evident audit chain.
+
+2. Budget
+   Hardware ............ PKR 450,000
+   Software licences ... PKR 120,000
+   Training ............ PKR  75,000
+   Total ............... PKR 645,000
+
+3. Next steps
+   - Roll out certificates to all staff
+   - Weekly validation of the audit chain
+   - Security awareness session in January

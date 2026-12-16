@@ -1,0 +1,38 @@
+
+==============================================================================
+  TASK 5 - Elliptic Curve Cryptography: ECDH + HKDF
+==============================================================================
+
+--- (a) X25519 ECDH key agreement (Curve25519) -------------------------------
+  Alice public (32 B)       : 3225a68af49e5981efe44678002ac51646cb4fc3e53a7125e8d2decc6567e514
+  Bob public   (32 B)       : ea1dd1defceba127d12a2fcd023c1e351a3499932f91aebf403cdc7146bf752b
+  Alice computes a*B        : 2213468960af5bfdf406da775e329bfd3a11212f7e056cf7cbfd27f828877052
+  Bob computes   b*A        : 2213468960af5bfdf406da775e329bfd3a11212f7e056cf7cbfd27f828877052
+  [PASS] Shared secrets are identical (never transmitted)
+
+--- (b) HKDF-SHA256 derives the symmetric key --------------------------------
+  Salt (random)             : 01782a0e28c1a602d73bc7c8af0710e9
+  Info (context)            : SSP-1|file-key|alice->bob
+  Derived AES-256 key       : 1db5429131152cd3af80215ac1de085eae081d2136a7fd723a0f6f8a19ce24d5
+  [PASS] Both sides derived the same 256-bit key
+  [PASS] Message encrypted by Alice with derived key decrypted by Bob: 'Quarterly report attached.'
+  [PASS] Eve (different private key) derives a different key
+
+--- (c) NIST P-256 ECDH (for comparison) -------------------------------------
+  [PASS] P-256 ECDH shared secrets equal
+
+--- (d) ECC vs RSA - key size & typical use ----------------------------------
+   Security | Symmetric | RSA modulus |  ECC key
+  ------------------------------------------------
+      80 b  | 2TDEA     |     1024 b  |  160-223
+     112 b  | 3TDEA     |     2048 b  |  224-255
+     128 b  | AES-128   |     3072 b  |  256-383
+     192 b  | AES-192   |     7680 b  |  384-511
+     256 b  | AES-256   |    15360 b  |     512+
+  * Source: NIST SP 800-57 Part 1 Rev. 5, Table 2.
+  
+  Measured here:  RSA-3072 keygen    109.2 ms, public key 384 B modulus (625 B PEM)
+                  X25519   keygen    0.072 ms, public key 32 B
+  Typical use: RSA -> key transport (OAEP), signatures (PSS), legacy PKI.
+               ECC -> key agreement (ECDH in TLS 1.3/Signal), signatures (Ed25519/ECDSA),
+               mobile/IoT where small keys and fast operations matter.

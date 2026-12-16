@@ -1,0 +1,20 @@
+
+==============================================================================
+  Secure File Sharing & Digital Authentication System
+==============================================================================
+   0. Setup: create test CA + users (alice, bob)
+   1. Task 1  Classical ciphers (Caesar / Vigenere)
+   2. Task 2  File encryption: ChaCha20, AES-GCM, ChaCha20-Poly1305
+   3. Task 3  SHA-256 integrity verification
+   4. Task 4  RSA-OAEP, ElGamal, key distribution & MITM
+   5. Task 5  ECC: ECDH + HKDF, ECC vs RSA
+   6. Task 6  Digital signatures & certificates
+   7. Task 7  Blockchain audit record
+   8. Task 8  Cryptographic mathematics
+   S. SENDER:   encrypt, sign and share a file
+   R. RECEIVER: verify, decrypt and check a package
+   F. Full demonstration (suggested flow)
+   T. Security tests (wrong key, altered file, bad signature, ...)
+   Q. Quit
+
+  Select option: 

@@ -1,0 +1,10 @@
+
+==============================================================================
+  SETUP - Create test CA and users
+==============================================================================
+  Created root CA 'SFS Test Root CA' (RSA-3072), fingerprint 3fd453bfdf275c8363f4172b5b6fab7c...
+  User 'alice': RSA-3072   key generated, certificate serial 0x5d847e093b0f... issued
+  User 'alice': X25519     key generated, certificate serial 0x3c668f405caa... issued
+  User 'bob': RSA-3072   key generated, certificate serial 0x606b9317a5b2... issued
+  User 'bob': X25519     key generated, certificate serial 0x1c12c5568222... issued
+  [PASS] PKI ready; fresh audit chain created

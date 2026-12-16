@@ -1,0 +1,62 @@
+
+==============================================================================
+  TASK 8 - Cryptographic Mathematics
+==============================================================================
+
+--- (a) GCD - Euclidean algorithm  gcd(a,b) = gcd(b, a mod b) ----------------
+  3120 = 183 x 17 + 9
+  17 = 1 x 9 + 8
+  9 = 1 x 8 + 1
+  8 = 8 x 1 + 0
+  gcd(3120, 17)             : 1  -> 17 is a valid RSA exponent for phi=3120
+  gcd(1071, 462)            : 21  (1071 = 2 x 462 + 147 ; 462 = 3 x 147 + 21 ; 147 = 7 x 21 + 0)
+
+--- (b) Extended Euclid & modular inverse ------------------------------------
+  egcd(17, 3120)            : g=1, x=-367, y=2   (17*-367 + 3120*2 = 1)
+  17^-1 mod 3120            : 2753  (check 17*2753 mod 3120 = 1)
+  6^-1 mod 9                : does not exist: 6 has no inverse modulo 9 (gcd = 3)
+
+--- (c) Modular exponentiation - square-and-multiply -------------------------
+  65^17 mod 3233,  17 = 10001b
+    bit 1: square -> 1, multiply by 65 -> 65
+    bit 0: square -> 992
+    bit 0: square -> 1232
+    bit 0: square -> 1547
+    bit 1: square -> 789, multiply by 65 -> 2790
+  Result                    : 2790  (Python pow: 2790)
+  Only ~log2(e) squarings: a 3072-bit exponent needs ~3072 steps, not 2^3072.
+
+--- (d) Fermat / Euler & primality (Miller-Rabin) ----------------------------
+  Fermat: 3^(101-1) mod 101 : 1
+  Miller-Rabin(561)         : False  (561 = 3*11*17, a Carmichael number)
+  Miller-Rabin(2^127-1)     : True
+  Random 256-bit prime      : 6500190217793645531826906017518681772366...
+
+--- (e) Finite field GF(7): every non-zero element has an inverse ------------
+    x |  0  1  2  3  4  5  6
+    --+---------------------
+    0 |  0  0  0  0  0  0  0
+    1 |  0  1  2  3  4  5  6
+    2 |  0  2  4  6  1  3  5
+    3 |  0  3  6  2  5  1  4
+    4 |  0  4  1  5  2  6  3
+    5 |  0  5  3  1  6  4  2
+    6 |  0  6  5  4  3  2  1
+  Inverses mod 7            : 1^-1=1, 2^-1=4, 3^-1=5, 4^-1=2, 5^-1=3, 6^-1=6
+
+--- (f) Binary field GF(2^8) - the field AES works in ------------------------
+  Polynomial                : x^8 + x^4 + x^3 + x + 1  (0x11B)
+  {57} + {83}               : {d4}  (addition = XOR)
+  {57} x {83}               : {c1}  (FIPS-197 example = {c1})
+  {53}^-1                   : {ca}  (check {53} x {ca} = {01})
+  Used in AES S-box (inverse) and MixColumns (multiply by {02},{03}); GHASH in GCM
+  uses GF(2^128); Poly1305 uses the prime field GF(2^130 - 5).
+
+--- (g) Elliptic curve over GF(17):  y^2 = x^3 + 2x + 2 ----------------------
+  P on curve?               : True
+  P, 2P, 3P, 4P, 5P         : (5, 1), (6, 3), (10, 6), (3, 1), (9, 16)
+  Order of P                : 19  (19P = point at infinity)
+  Toy ECDH a=3,b=7          : A=aP=(10, 6), B=bP=(0, 6), aB=(6, 3), bA=(6, 3)
+  [PASS] Toy ECDH: a(bP) = b(aP) - same shared point
+  * Slopes use modular inverses -> ECC is built on GF(p) arithmetic. X25519 does the
+  * same over GF(2^255 - 19) with 255-bit numbers.

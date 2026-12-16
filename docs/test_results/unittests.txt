@@ -1,0 +1,50 @@
+test_deleted_block_detected (tests.test_pki_workflow.TestAuditChain.test_deleted_block_detected) ... ok
+test_rehash_detected (tests.test_pki_workflow.TestAuditChain.test_rehash_detected) ... ok
+test_tamper_detected (tests.test_pki_workflow.TestAuditChain.test_tamper_detected) ... ok
+test_valid_and_persisted (tests.test_pki_workflow.TestAuditChain.test_valid_and_persisted) ... ok
+test_expired (tests.test_pki_workflow.TestCertificates.test_expired) ... ok
+test_identity_mismatch (tests.test_pki_workflow.TestCertificates.test_identity_mismatch) ... ok
+test_untrusted_issuer (tests.test_pki_workflow.TestCertificates.test_untrusted_issuer) ... ok
+test_user_certs_valid (tests.test_pki_workflow.TestCertificates.test_user_certs_valid) ... ok
+test_oaep_wrap_unwrap (tests.test_pki_workflow.TestRSA.test_oaep_wrap_unwrap) ... ok
+test_private_keys_encrypted_on_disk (tests.test_pki_workflow.TestRSA.test_private_keys_encrypted_on_disk) ... ok
+test_ed25519 (tests.test_pki_workflow.TestSignatures.test_ed25519) ... ok
+test_rsa_pss (tests.test_pki_workflow.TestSignatures.test_rsa_pss) ... ok
+test_all_cipher_transport_combinations (tests.test_pki_workflow.TestWorkflow.test_all_cipher_transport_combinations) ... ok
+test_altered_ciphertext (tests.test_pki_workflow.TestWorkflow.test_altered_ciphertext) ... ok
+test_altered_header (tests.test_pki_workflow.TestWorkflow.test_altered_header) ... ok
+test_forged_sender_certificate (tests.test_pki_workflow.TestWorkflow.test_forged_sender_certificate) ... ok
+test_invalid_signature (tests.test_pki_workflow.TestWorkflow.test_invalid_signature) ... ok
+test_rejection_is_audited (tests.test_pki_workflow.TestWorkflow.test_rejection_is_audited) ... ok
+test_wrong_key (tests.test_pki_workflow.TestWorkflow.test_wrong_key) ... ok
+test_wrong_receiver (tests.test_pki_workflow.TestWorkflow.test_wrong_receiver) ... ok
+test_brute_force_finds_key (tests.test_primitives.TestClassical.test_brute_force_finds_key) ... ok
+test_caesar_roundtrip (tests.test_primitives.TestClassical.test_caesar_roundtrip) ... ok
+test_vigenere_known_vector (tests.test_primitives.TestClassical.test_vigenere_known_vector) ... ok
+test_ecies (tests.test_primitives.TestECC.test_ecies) ... ok
+test_p256 (tests.test_primitives.TestECC.test_p256) ... ok
+test_x25519_and_hkdf (tests.test_primitives.TestECC.test_x25519_and_hkdf) ... ok
+test_avalanche (tests.test_primitives.TestHashing.test_avalanche) ... ok
+test_file_hash_and_compare (tests.test_primitives.TestHashing.test_file_hash_and_compare) ... ok
+test_sha256_known_vector (tests.test_primitives.TestHashing.test_sha256_known_vector) ... ok
+test_elgamal (tests.test_primitives.TestMath.test_elgamal) ... ok
+test_gcd_egcd_inverse (tests.test_primitives.TestMath.test_gcd_egcd_inverse) ... ok
+test_gf256 (tests.test_primitives.TestMath.test_gf256) ... ok
+test_gfp_inverses (tests.test_primitives.TestMath.test_gfp_inverses) ... ok
+test_miller_rabin (tests.test_primitives.TestMath.test_miller_rabin) ... ok
+test_modpow_matches_builtin (tests.test_primitives.TestMath.test_modpow_matches_builtin) ... ok
+test_toy_curve (tests.test_primitives.TestMath.test_toy_curve) ... ok
+test_toy_rsa (tests.test_primitives.TestMath.test_toy_rsa) ... ok
+test_aead_roundtrip_both_ciphers (tests.test_primitives.TestSymmetric.test_aead_roundtrip_both_ciphers) ... ok
+test_chacha20_rfc8439_keystream (tests.test_primitives.TestSymmetric.test_chacha20_rfc8439_keystream) ... ok
+test_fresh_keys_and_nonces (tests.test_primitives.TestSymmetric.test_fresh_keys_and_nonces) ... ok
+test_modified_aad_fails (tests.test_primitives.TestSymmetric.test_modified_aad_fails) ... ok
+test_modified_ciphertext_fails (tests.test_primitives.TestSymmetric.test_modified_ciphertext_fails) ... ok
+test_nonce_reuse_refused (tests.test_primitives.TestSymmetric.test_nonce_reuse_refused) ... ok
+test_raw_chacha20_is_xor (tests.test_primitives.TestSymmetric.test_raw_chacha20_is_xor) ... ok
+test_wrong_key_fails (tests.test_primitives.TestSymmetric.test_wrong_key_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 45 tests in 2.909s
+
+OK

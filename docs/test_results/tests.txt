@@ -1,0 +1,57 @@
+
+==============================================================================
+  SECURITY TESTS - attacks must be detected
+==============================================================================
+
+--- Baseline: legitimate package ---------------------------------------------
+  [PASS] Legitimate package accepted
+
+--- Test 1: wrong decryption key (a private key that is not bob's) -----------
+  [PASS] Package addressed to me - receiver field = bob
+  [PASS] Sender certificate (alice) - Signed by trusted CA: ok; Within validity period: ok; Identity matches: ok; End-entity (not a CA): ok
+  [PASS] RSA-PSS signature (sender authenticity) - header + ciphertext hash signed by alice
+  [FAIL] File key recovered (RSA-OAEP-SHA256) - decryption error: Decryption failed
+  [PASS] Wrong key: attack DETECTED / blocked
+
+--- Test 2: altered encrypted file (1 bit flipped in ciphertext) -------------
+  [PASS] Package addressed to me - receiver field = bob
+  [PASS] Sender certificate (alice) - Signed by trusted CA: ok; Within validity period: ok; Identity matches: ok; End-entity (not a CA): ok
+  [FAIL] RSA-PSS signature (sender authenticity) - InvalidSignature - header, ciphertext or signature was modified
+  [PASS] Defence in depth: AES-256-GCM tag check alone also rejects it (InvalidTag)
+  [PASS] Altered ciphertext: attack DETECTED / blocked
+
+--- Test 3: altered metadata (file name changed in header) -------------------
+  [PASS] Package addressed to me - receiver field = bob
+  [PASS] Sender certificate (alice) - Signed by trusted CA: ok; Within validity period: ok; Identity matches: ok; End-entity (not a CA): ok
+  [FAIL] RSA-PSS signature (sender authenticity) - InvalidSignature - header, ciphertext or signature was modified
+  [PASS] Altered header: attack DETECTED / blocked
+
+--- Test 4: invalid signature (signature bytes corrupted) --------------------
+  [PASS] Package addressed to me - receiver field = bob
+  [PASS] Sender certificate (alice) - Signed by trusted CA: ok; Within validity period: ok; Identity matches: ok; End-entity (not a CA): ok
+  [FAIL] RSA-PSS signature (sender authenticity) - InvalidSignature - header, ciphertext or signature was modified
+  [PASS] Invalid signature: attack DETECTED / blocked
+
+--- Test 5: impersonation - mallory re-signs with own key + self-made 'alice' cert 
+  [PASS] Package addressed to me - receiver field = bob
+  [FAIL] Sender certificate (alice) - Signed by trusted CA: NO (InvalidSignature - CA signature does not verify); Within validity period: ok; Identity matches: ok; End-entity (not a CA): NO (BasicConstraints missing)
+  [PASS] Forged certificate: attack DETECTED / blocked
+
+--- Test 6: altered decrypted file (hash comparison) -------------------------
+  Expected SHA-256          : 62571416d6ac6d3309ad6bfc27e10342a4d7c1603edee243dac1aa8e90c3220e
+  Altered SHA-256           : 57e2929471a7846605a4ca31ec443c22ca59da872e214db046bdc49ecc54d899
+  [PASS] Altered file: attack DETECTED / blocked
+
+--- Test 7: tampered audit record (earlier block edited on disk) -------------
+    -> Block 1: stored hash 00012cd455a70979... != recomputed 2eb7567c38b88baa... (block contents altered)
+  [PASS] Tampered audit record: attack DETECTED / blocked
+
+--- Summary ------------------------------------------------------------------
+  Wrong key                DETECTED
+  Altered ciphertext       DETECTED
+  Altered header           DETECTED
+  Invalid signature        DETECTED
+  Forged certificate       DETECTED
+  Altered file             DETECTED
+  Tampered audit record    DETECTED
+  [PASS] All 7 security tests passed

@@ -1,0 +1,56 @@
+
+==============================================================================
+  TASK 4 - Public-Key Cryptography & Key Distribution
+==============================================================================
+
+--- (a) RSA key-pair generation (cryptography library) -----------------------
+  Key size                  : 3072 bits (generated in 142 ms)
+  Public exponent e         : 65537
+  Modulus n                 : 0xc4df5aea7abc7f55997fe1bd51191be576d5223d...
+  Private key storage       : PKCS#8 PEM, passphrase-encrypted (never hard-coded)
+
+--- (b) RSA-OAEP(SHA-256) protects the symmetric file key --------------------
+  AES-256 file key          : 4a91140f9ec9e01e6fc15fa01fe8e176843d2cf5d11a1c50079563734af75a60
+  Wrapped key (OAEP)        : 4bdb9bf782e18db69ff8eb92d31d53c4ef4a180d... (384 bytes)
+  Max OAEP plaintext        : 318 bytes -> RSA wraps KEYS, AES encrypts FILES
+  [PASS] OAEP is randomised: same key wraps to different ciphertexts
+  [PASS] Receiver unwrapped key with private key == original key
+  [PASS] Wrong private key -> OAEP decryption error (key not recovered)
+
+--- (c) Hand-worked textbook RSA (educational, tiny primes) ------------------
+  p, q                      : 61, 53
+  n = p*q                   : 3233
+  phi(n) = (p-1)(q-1)       : 3120
+  e (gcd(e,phi)=1)          : 17  (gcd = 1)
+  d = e^-1 mod phi          : 2753  (check e*d mod phi = 1)
+  Encrypt m=65              : c = 65^17 mod 3233 = 2790
+  Decrypt                   : m = 2790^2753 mod 3233 = 65  (CRT: 65)
+
+--- (d) Educational ElGamal over Z_p* (safe prime) ---------------------------
+  Safe prime p (128-bit)    : 265127355902323355237393852621981260979
+  Generator g               : 2
+  Private x                 : (random, kept secret)
+  Public h = g^x mod p      : 237242786802313254993471862469576391196
+  Message                   : 'HELLO BOB' -> m = 1333159023296662097730
+  Ciphertext #1 (c1,c2)     : (43894715022067734972203880277552372599, 245375771361729629595678963283809289666)
+  Ciphertext #2 (c1,c2)     : (255572945368142419778027532426576829600, 18981166264892032307576681274128969786)
+  [PASS] Decrypted: 'HELLO BOB'
+  [PASS] Probabilistic: same message -> different ciphertexts (fresh k)
+  RSA vs ElGamal: RSA security = factoring n; ElGamal = discrete log in Z_p*.
+  ElGamal ciphertext is 2x the modulus size and randomised by design;
+  RSA needs OAEP padding for randomisation. Both: use only to protect KEYS.
+
+--- (e) Key-distribution problem: man-in-the-middle attack -------------------
+  Scenario: Alice asks the network for Bob's public key. Mallory intercepts
+  the reply and substitutes HER OWN public key.
+
+  Without authentication (raw public keys):
+  [FAIL] Alice wrapped the file key for 'Bob' -> Mallory decrypts it: True
+  [FAIL] Mallory re-wraps it with Bob's real key; nobody notices the interception.
+
+  With authenticated public keys (CA-signed X.509 certificates):
+  [PASS] Bob's genuine certificate verifies (CA signature, validity, CN=bob)
+  [PASS] Mallory's forged 'bob' certificate REJECTED: Signed by trusted CA failed
+  [PASS] Mallory's real certificate (CN=mallory) REJECTED: identity != bob
+  * Mallory cannot forge the CA's signature, so substitution is detected and Alice
+  * refuses to send. Residual risk: the CA root itself must be obtained securely.

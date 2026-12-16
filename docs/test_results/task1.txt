@@ -1,0 +1,32 @@
+
+==============================================================================
+  TASK 1 - Classical Ciphers (educational only)
+==============================================================================
+
+--- Caesar cipher   C = (P + k) mod 26 ---------------------------------------
+  Original text             : Meet me at the library at 5 PM
+  Shift k                   : 3
+  Encrypted text            : Phhw ph dw wkh oleudub dw 5 SP
+  Decrypted text            : Meet me at the library at 5 PM
+  [PASS] Decrypted text equals original
+
+--- Weakness: brute force over all 25 keys -----------------------------------
+  k= 1: Oggv og cv vjg nkdtcta cv 5 RO
+  k= 2: Nffu nf bu uif mjcsbsz bu 5 QN
+  k= 3: Meet me at the library at 5 PM   <-- readable!
+  k= 4: Ldds ld zs sgd khaqzqx zs 5 OL
+  k= 5: Kccr kc yr rfc jgzpypw yr 5 NK
+  k= 6: Jbbq jb xq qeb ifyoxov xq 5 MJ
+  ...  (only 25 keys - broken instantly)
+
+--- Vigenere cipher   C_i = (P_i + K_(i mod 6)) mod 26 -----------------------
+  Original text             : Meet me at the library at 5 PM
+  Key                       : CRYPTO
+  Encrypted text            : Ovci fs ck rwx zksppkm ck 5 NB
+  Decrypted text            : Meet me at the library at 5 PM
+  [PASS] Decrypted text equals original
+  * Frequency of top letters - plaintext vs Caesar vs Vigenere:
+  plain   [('E', 13), ('S', 6), ('N', 5), ('T', 5), ('O', 4)]
+  caesar  [('H', 13), ('V', 6), ('Q', 5), ('W', 5), ('R', 4)]  (same pattern, shifted)
+  vigen.  [('G', 9), ('P', 5), ('T', 5), ('M', 4), ('O', 4)]  (pattern flattened)
+  * Classical ciphers are NOT used to protect files in this system.

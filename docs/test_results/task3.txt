@@ -1,0 +1,23 @@
+
+==============================================================================
+  TASK 3 - SHA-256 Hash & Integrity Verification
+==============================================================================
+
+--- Sender side --------------------------------------------------------------
+  File                      : project_report.txt
+  SHA-256 (original)        : 62571416d6ac6d3309ad6bfc27e10342a4d7c1603edee243dac1aa8e90c3220e
+
+--- Receiver side - after decryption (unchanged file) ------------------------
+  SHA-256 (recomputed)      : 62571416d6ac6d3309ad6bfc27e10342a4d7c1603edee243dac1aa8e90c3220e
+  [PASS] Integrity result: MATCH - file unchanged
+
+--- Receiver side - file altered by one character ----------------------------
+  SHA-256 (altered file)    : 0aa11a262587f8c4001b631272892ee1fe287c76cc1375eb9c91bc52965ee93c
+  [FAIL] Integrity result: MISMATCH - file was modified
+  [PASS] Modification detected correctly
+
+--- Avalanche effect (1 input bit flipped) -----------------------------------
+  H(m)                      : 62571416d6ac6d3309ad6bfc27e10342a4d7c1603edee243dac1aa8e90c3220e
+  H(m with 1 bit flipped)   : a5c72b7da27b4fb40bb91761f06b72e51c9d9fc5280c87fc15093a41c83fe90c
+  Output bits changed       : 131/256 (51.2%  ~ ideal 50%)
+  * Hashes are compared with hmac.compare_digest (constant time).

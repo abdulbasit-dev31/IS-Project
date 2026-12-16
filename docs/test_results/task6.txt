@@ -1,0 +1,42 @@
+
+==============================================================================
+  TASK 6 - Digital Signatures & Public-Key Certificates
+==============================================================================
+  File                      : project_report.txt
+  SHA-256                   : 62571416d6ac6d3309ad6bfc27e10342a4d7c1603edee243dac1aa8e90c3220e
+
+--- (a) RSA-PSS (SHA-256, MGF1) signature ------------------------------------
+  Signature                 : 9ceddb26b323f7b6d16833209c8c02b117a460008fbc67c5... (384 bytes)
+  [PASS] Signature VALID with signer's public key
+  [PASS] Modified file (1 byte appended) -> signature INVALID
+  [PASS] Corrupted signature -> INVALID
+  [PASS] Different public key -> INVALID
+
+--- (b) Ed25519 signature ----------------------------------------------------
+  Signature (64 B)          : 7ea497625ada480c9e5db77147e3c95105e545f563641cc4... (64 bytes)
+  [PASS] Ed25519 signature VALID
+  [PASS] Modified file -> Ed25519 signature INVALID
+
+--- (c) X.509 certificate binding identity <-> public key --------------------
+  alice: subject            : CN=alice,O=BSCS7 Secure File Sharing Lab,C=PK
+    issuer                  : CN=SFS Test Root CA,O=BSCS7 Secure File Sharing Lab,C=PK
+    public key / serial     : RSA-3072 / 0x5d847e093b0f3fb8...
+  [PASS]   Signed by trusted CA: SFS Test Root CA
+  [PASS]   Within validity period: 2026-12-16 02:18 -> 2027-12-16 02:18 UTC
+  [PASS]   Identity matches: CN=alice, expected alice
+  [PASS]   End-entity (not a CA): CA=False
+  bob: subject              : CN=bob,O=BSCS7 Secure File Sharing Lab,C=PK
+    issuer                  : CN=SFS Test Root CA,O=BSCS7 Secure File Sharing Lab,C=PK
+    public key / serial     : RSA-3072 / 0x606b9317a5b28a1c...
+  [PASS]   Signed by trusted CA: SFS Test Root CA
+  [PASS]   Within validity period: 2026-12-16 02:18 -> 2027-12-16 02:18 UTC
+  [PASS]   Identity matches: CN=bob, expected bob
+  [PASS]   End-entity (not a CA): CA=False
+
+--- (d) Invalid certificates are rejected ------------------------------------
+  [PASS] Expired certificate REJECTED (2026-10-17 02:23 -> 2026-11-16 02:23 UTC)
+  [PASS] Certificate from untrusted (rogue) CA REJECTED
+  [PASS] Bob's certificate presented as 'alice' REJECTED (identity mismatch)
+
+--- (e) Sign with certified private key, verify with certificate's public key 
+  [PASS] Certificate valid AND signature valid -> file really comes from alice

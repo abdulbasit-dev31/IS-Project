@@ -1,0 +1,94 @@
+[
+  {
+    "index": 0,
+    "timestamp": "2026-12-16T02:23:24+00:00",
+    "event": {
+      "type": "GENESIS",
+      "note": "audit chain created"
+    },
+    "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "nonce": 1245,
+    "hash": "000e6953602f563d44c838bba84829a49cbd3cae36ebe83eb52612de52cee7a2"
+  },
+  {
+    "index": 1,
+    "timestamp": "2026-12-16T02:23:26+00:00",
+    "event": {
+      "type": "FILE_SHARED",
+      "sender": "alice",
+      "receiver": "bob",
+      "file_name": "project_report.txt",
+      "file_sha256": "62571416d6ac6d3309ad6bfc27e10342a4d7c1603edee243dac1aa8e90c3220e",
+      "cipher": "AES-256-GCM",
+      "key_transport": "RSA-OAEP-SHA256",
+      "package_id": "1bdb5d8c-bfda-4e88-8ea4-f867830eb557"
+    },
+    "previous_hash": "000e6953602f563d44c838bba84829a49cbd3cae36ebe83eb52612de52cee7a2",
+    "nonce": 2477,
+    "hash": "00012cd455a709799eceb93f46ac774ec85950727f498d79f46cff5ca0bba7ad"
+  },
+  {
+    "index": 2,
+    "timestamp": "2026-12-16T02:23:27+00:00",
+    "event": {
+      "type": "FILE_RECEIVED_VERIFIED",
+      "sender": "alice",
+      "receiver": "bob",
+      "file_name": "project_report.txt",
+      "file_sha256": "62571416d6ac6d3309ad6bfc27e10342a4d7c1603edee243dac1aa8e90c3220e",
+      "package_id": "1bdb5d8c-bfda-4e88-8ea4-f867830eb557"
+    },
+    "previous_hash": "00012cd455a709799eceb93f46ac774ec85950727f498d79f46cff5ca0bba7ad",
+    "nonce": 1420,
+    "hash": "0002cda6deb6568c9fa20d4a336a22554ca25868f8410caa3b68ee675e2952f1"
+  },
+  {
+    "index": 3,
+    "timestamp": "2026-12-16T02:23:27+00:00",
+    "event": {
+      "type": "FILE_SHARED",
+      "sender": "alice",
+      "receiver": "bob",
+      "file_name": "project_report.txt",
+      "file_sha256": "62571416d6ac6d3309ad6bfc27e10342a4d7c1603edee243dac1aa8e90c3220e",
+      "cipher": "ChaCha20-Poly1305",
+      "key_transport": "X25519-ECDH+HKDF-SHA256",
+      "package_id": "38d13e4e-6dba-46af-8fd0-12b8c7a1b7e9"
+    },
+    "previous_hash": "0002cda6deb6568c9fa20d4a336a22554ca25868f8410caa3b68ee675e2952f1",
+    "nonce": 4730,
+    "hash": "000dae04f42f41273288c34413bba04cfc02e86e35a0a5490fcde250b38fd779"
+  },
+  {
+    "index": 4,
+    "timestamp": "2026-12-16T02:23:27+00:00",
+    "event": {
+      "type": "FILE_RECEIVED_VERIFIED",
+      "sender": "alice",
+      "receiver": "bob",
+      "file_name": "project_report.txt",
+      "file_sha256": "62571416d6ac6d3309ad6bfc27e10342a4d7c1603edee243dac1aa8e90c3220e",
+      "package_id": "38d13e4e-6dba-46af-8fd0-12b8c7a1b7e9"
+    },
+    "previous_hash": "000dae04f42f41273288c34413bba04cfc02e86e35a0a5490fcde250b38fd779",
+    "nonce": 132,
+    "hash": "000a4b5a8d88956f9005e642a92b521201a111512b1475c8789bbdafc1e48f95"
+  },
+  {
+    "index": 5,
+    "timestamp": "2026-12-16T02:23:27+00:00",
+    "event": {
+      "type": "FILE_SHARED",
+      "sender": "alice",
+      "receiver": "bob",
+      "file_name": "project_report.txt",
+      "file_sha256": "62571416d6ac6d3309ad6bfc27e10342a4d7c1603edee243dac1aa8e90c3220e",
+      "cipher": "AES-256-GCM",
+      "key_transport": "RSA-OAEP-SHA256",
+      "package_id": "88aaccb4-a28c-47db-8019-ce1ae8eb7908"
+    },
+    "previous_hash": "000a4b5a8d88956f9005e642a92b521201a111512b1475c8789bbdafc1e48f95",
+    "nonce": 5225,
+    "hash": "0000c8102f9ddbc695fb2f1daf245c16e411a3a69566b25f00e8748816a54daa"
+  }
+]
