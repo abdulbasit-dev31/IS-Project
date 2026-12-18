@@ -78,7 +78,7 @@ python -m unittest discover -s tests -t . -v
 
 ### Web version (Vercel)
 
-`app.py` is a Flask web app ("CryptoShare") over the same project code. Every task has its own page
+`app.py` is a Flask web app over the same project code. Every task has its own page
 with inputs, results and a "How it works" box:
 
 * Task 1: Caesar/Vigenère with your own text, brute force and letter frequencies
