@@ -29,6 +29,8 @@ from securefs import blockchain, demos, hashing, keystore as ks, pki, symmetric,
 from securefs.web_page import PAGE  # noqa: E402
 
 app = Flask(__name__)
+from securefs.webapi import bp as webapi_bp, secure_share  # noqa: E402
+app.register_blueprint(webapi_bp)
 app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024        # 2 MB uploads
 LOCK = threading.Lock()                                     # demos share module state
 PASS = os.environ["SSP_PASSPHRASE"].encode()
@@ -63,6 +65,13 @@ def index():
     return Response(PAGE, mimetype="text/html")
 
 
+@app.get("/favicon.ico")
+def favicon():
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
+           '<text y=".9em" font-size="90">🔐</text></svg>')
+    return Response(svg, mimetype="image/svg+xml")
+
+
 @app.post("/api/run/<name>")
 def run(name):
     if name not in DEMOS:
@@ -82,6 +91,11 @@ def classical_api():
                        vigenere=v, vigenere_dec=classical.vigenere_decrypt(v, key))
     except ValueError as e:
         return jsonify(error=str(e)), 400
+
+
+@app.post("/api/secure-share")
+def secure_share_route():
+    return secure_share(LOCK, PASS, _ensure_pki)
 
 
 @app.post("/api/share")

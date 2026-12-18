@@ -78,8 +78,20 @@ python -m unittest discover -s tests -t . -v
 
 ### Web version (Vercel)
 
-`app.py` is a small Flask app over the same demo code. It has one button per task, a
-"share your own file" form with optional attack simulation, and an audit-chain viewer.
+`app.py` is a Flask web app ("CryptoShare") over the same project code. Every task has its own page
+with inputs, results and a "How it works" box:
+
+* Task 1: Caesar/Vigenère with your own text, brute force and letter frequencies
+* Task 2: encrypt a message or file with AES-GCM, ChaCha20-Poly1305 or raw ChaCha20, then decrypt with
+  the right key, a wrong key, a flipped bit or a changed header, and try to reuse a nonce
+* Task 3: SHA-256 of original and received text/files, MATCH/MISMATCH, avalanche effect
+* Task 4: RSA key generation + RSA-OAEP key wrapping, step-by-step textbook RSA, ElGamal, MITM attack
+* Task 5: X25519 / P-256 ECDH + HKDF, ECC vs RSA
+* Task 6: RSA-PSS / Ed25519 sign and verify, X.509 certificate checks (valid, expired, rogue CA, ...)
+* Task 7: an editable blockchain: add blocks, change any field, validate, re-hash
+* Task 8: GCD, inverse, modular exponentiation, Miller-Rabin, GF(p), GF(2^8), elliptic-curve points
+* Secure file sharing: the full alice → bob workflow, with an optional attack by Mallory
+* Attack lab: runs 9 security tests at once; Terminal output: the CLI demos
 
 ```bash
 pip install -r requirements.txt
