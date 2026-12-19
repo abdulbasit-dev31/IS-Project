@@ -2,7 +2,7 @@
 
 No key is hard-coded.  Every private key is generated at run time from the OS
 CSPRNG and written to disk as PKCS#8 PEM encrypted with a passphrase
-(BestAvailableEncryption = AES-256-CBC + scrypt/PBKDF2 key stretching).
+(BestAvailableEncryption = PBES2: PBKDF2-HMAC-SHA256 key stretching + AES-256-CBC).
 The passphrase is read from the SSP_PASSPHRASE environment variable (for
 unattended demos) or typed by the user with getpass (not echoed).
 """
