@@ -42,7 +42,7 @@ def choose_file():
 
 def ensure_pki(passphrase):
     if not pki.pki_exists():
-        section("No PKI found - creating test CA and users alice, bob")
+        section("No PKI found - creating test CA and users hamza, ayesha")
         pki.setup_pki(passphrase)
 
 
@@ -221,7 +221,7 @@ def task4_public_key():
     epub, epriv = elgamal_edu.keygen(bits=128)
     kv("Safe prime p (128-bit)", epub["p"]); kv("Generator g", epub["g"])
     kv("Private x", "(random, kept secret)"); kv("Public h = g^x mod p", epub["h"])
-    msg = "HELLO BOB"
+    msg = "HELLO AYESHA"
     mi = elgamal_edu.int_from_text(msg)
     c1 = elgamal_edu.encrypt(mi, epub)
     c2 = elgamal_edu.encrypt(mi, epub)
@@ -242,33 +242,33 @@ def key_distribution_mitm():
     section("(e) Key-distribution problem: man-in-the-middle attack")
     pw = os.urandom(16).hex().encode()                  # throw-away demo passphrase
     ca_key = ks.generate_rsa(2048)
-    ca_cert = certs.create_ca(ca_key, cn="SFS Test Root CA")
-    bob = ks.generate_rsa(2048)
-    mallory = ks.generate_rsa(2048)
-    info("Scenario: Alice asks the network for Bob's public key. Mallory intercepts")
+    ca_cert = certs.create_ca(ca_key, cn=certs.CA_CN)
+    ayesha = ks.generate_rsa(2048)
+    intruder = ks.generate_rsa(2048)
+    info("Scenario: Hamza asks the network for Ayesha's public key. Intruder intercepts")
     info("the reply and substitutes HER OWN public key.")
     print()
     info(bold("Without authentication (raw public keys):"))
-    received_pub = mallory.public_key()                 # substituted
+    received_pub = intruder.public_key()                 # substituted
     secret = symmetric.generate_key()
     wrapped = pubkey.rsa_oaep_encrypt(received_pub, secret)
-    stolen = pubkey.rsa_oaep_decrypt(mallory, wrapped)
-    fail(f"Alice wrapped the file key for 'Bob' -> Mallory decrypts it: {stolen == secret}")
-    fail("Mallory re-wraps it with Bob's real key; nobody notices the interception.")
+    stolen = pubkey.rsa_oaep_decrypt(intruder, wrapped)
+    fail(f"Hamza wrapped the file key for 'Ayesha' -> Intruder decrypts it: {stolen == secret}")
+    fail("Intruder re-wraps it with Ayesha's real key; nobody notices the interception.")
     print()
     info(bold("With authenticated public keys (CA-signed X.509 certificates):"))
-    bob_cert = certs.issue_certificate(ca_key, ca_cert, "bob", bob.public_key())
-    fake = certs.self_signed_certificate(mallory, "bob")
-    valid, checks = certs.verify_certificate(bob_cert, ca_cert, expected_cn="bob")
-    result(valid, "Bob's genuine certificate verifies (CA signature, validity, CN=bob)", "")
-    valid, checks = certs.verify_certificate(fake, ca_cert, expected_cn="bob")
+    bob_cert = certs.issue_certificate(ca_key, ca_cert, "ayesha", ayesha.public_key())
+    fake = certs.self_signed_certificate(intruder, "ayesha")
+    valid, checks = certs.verify_certificate(bob_cert, ca_cert, expected_cn="ayesha")
+    result(valid, "Ayesha's genuine certificate verifies (CA signature, validity, CN=ayesha)", "")
+    valid, checks = certs.verify_certificate(fake, ca_cert, expected_cn="ayesha")
     bad = next(c for c in checks if not c[1])
-    result(not valid, f"Mallory's forged 'bob' certificate REJECTED: {bad[0]} failed",
+    result(not valid, f"Intruder's forged 'ayesha' certificate REJECTED: {bad[0]} failed",
            "forged certificate accepted!")
-    mal_cert = certs.issue_certificate(ca_key, ca_cert, "mallory", mallory.public_key())
-    valid, checks = certs.verify_certificate(mal_cert, ca_cert, expected_cn="bob")
-    result(not valid, "Mallory's real certificate (CN=mallory) REJECTED: identity != bob", "")
-    note("Mallory cannot forge the CA's signature, so substitution is detected and Alice")
+    mal_cert = certs.issue_certificate(ca_key, ca_cert, "intruder", intruder.public_key())
+    valid, checks = certs.verify_certificate(mal_cert, ca_cert, expected_cn="ayesha")
+    result(not valid, "Intruder's real certificate (CN=intruder) REJECTED: identity != ayesha", "")
+    note("Intruder cannot forge the CA's signature, so substitution is detected and Hamza")
     note("refuses to send. Residual risk: the CA root itself must be obtained securely.")
     del pw
 
@@ -279,15 +279,15 @@ def task5_ecc():
     section("(a) X25519 ECDH key agreement (Curve25519)")
     a_priv, a_pub = ecc.x25519_keypair()
     b_priv, b_pub = ecc.x25519_keypair()
-    kv("Alice public (32 B)", ks.raw_public(a_pub).hex())
-    kv("Bob public   (32 B)", ks.raw_public(b_pub).hex())
+    kv("Hamza public (32 B)", ks.raw_public(a_pub).hex())
+    kv("Ayesha public   (32 B)", ks.raw_public(b_pub).hex())
     s_a = ecc.x25519_shared(a_priv, b_pub)
     s_b = ecc.x25519_shared(b_priv, a_pub)
-    kv("Alice computes a*B", s_a.hex()); kv("Bob computes   b*A", s_b.hex())
+    kv("Hamza computes a*B", s_a.hex()); kv("Ayesha computes   b*A", s_b.hex())
     result(s_a == s_b, "Shared secrets are identical (never transmitted)", "secrets differ")
 
     section("(b) HKDF-SHA256 derives the symmetric key")
-    salt = os.urandom(16); info_ = b"SSP-1|file-key|alice->bob"
+    salt = os.urandom(16); info_ = b"SSP-1|file-key|hamza->ayesha"
     k_a = ecc.hkdf_sha256(s_a, salt, info_); k_b = ecc.hkdf_sha256(s_b, salt, info_)
     kv("Salt (random)", salt.hex()); kv("Info (context)", info_.decode())
     kv("Derived AES-256 key", k_a.hex())
@@ -295,7 +295,7 @@ def task5_ecc():
     n, ct = symmetric.aead_encrypt(symmetric.AES_GCM, k_a, b"Quarterly report attached.")
     pt = symmetric.aead_decrypt(symmetric.AES_GCM, k_b, n, ct)
     result(pt == b"Quarterly report attached.",
-           f"Message encrypted by Alice with derived key decrypted by Bob: '{pt.decode()}'", "")
+           f"Message encrypted by Hamza with derived key decrypted by Ayesha: '{pt.decode()}'", "")
     eve_priv, _ = ecc.x25519_keypair()
     k_e = ecc.hkdf_sha256(ecc.x25519_shared(eve_priv, b_pub), salt, info_)
     result(k_e != k_a, "Eve (different private key) derives a different key", "")
@@ -358,7 +358,7 @@ def task6_signatures():
     pw = ks.get_passphrase()
     ensure_pki(pw)
     ca = pki.load_ca_cert()
-    for user in ("alice", "bob"):
+    for user in ("hamza", "ayesha"):
         cert = pki.load_cert(user, "rsa")
         kv(f"{user}: subject", cert.subject.rfc4514_string())
         kv("  issuer", cert.issuer.rfc4514_string())
@@ -369,24 +369,24 @@ def task6_signatures():
     section("(d) Invalid certificates are rejected")
     import datetime as dt
     ca_key = ks.load_private_key(ks.CA_KEY_PATH, pw)
-    expired = certs.issue_certificate(ca_key, ca, "alice", priv.public_key(), days=30,
+    expired = certs.issue_certificate(ca_key, ca, "hamza", priv.public_key(), days=30,
                                       not_before=dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=60))
-    v, ch = certs.verify_certificate(expired, ca, "alice")
+    v, ch = certs.verify_certificate(expired, ca, "hamza")
     result(not v, "Expired certificate REJECTED (" + next(c[2] for c in ch if not c[1]) + ")", "")
     rogue_ca = ks.generate_rsa(2048)
-    forged = certs.issue_certificate(rogue_ca, certs.create_ca(rogue_ca), "alice", priv.public_key())
-    v, ch = certs.verify_certificate(forged, ca, "alice")
+    forged = certs.issue_certificate(rogue_ca, certs.create_ca(rogue_ca), "hamza", priv.public_key())
+    v, ch = certs.verify_certificate(forged, ca, "hamza")
     result(not v, "Certificate from untrusted (rogue) CA REJECTED", "")
-    v, ch = certs.verify_certificate(pki.load_cert("bob", "rsa"), ca, "alice")
-    result(not v, "Bob's certificate presented as 'alice' REJECTED (identity mismatch)", "")
+    v, ch = certs.verify_certificate(pki.load_cert("ayesha", "rsa"), ca, "hamza")
+    result(not v, "Ayesha's certificate presented as 'hamza' REJECTED (identity mismatch)", "")
 
     section("(e) Sign with certified private key, verify with certificate's public key")
-    a_priv = pki.load_private("alice", "rsa", pw)
+    a_priv = pki.load_private("hamza", "rsa", pw)
     sig = signatures.rsa_pss_sign(a_priv, data)
-    acert = pki.load_cert("alice", "rsa")
-    good = certs.verify_certificate(acert, ca, "alice")[0] and \
+    acert = pki.load_cert("hamza", "rsa")
+    good = certs.verify_certificate(acert, ca, "hamza")[0] and \
         signatures.rsa_pss_verify(acert.public_key(), sig, data)
-    result(good, "Certificate valid AND signature valid -> file really comes from alice", "")
+    result(good, "Certificate valid AND signature valid -> file really comes from hamza", "")
 
 
 # =============================================================== TASK 7
@@ -395,8 +395,8 @@ def task7_blockchain(path=None):
     import tempfile
     tmp = Path(path) if path else Path(tempfile.mkdtemp()) / "demo_chain.json"
     chain = blockchain.AuditChain(tmp)
-    events = [("alice", "bob", "project_report.txt"), ("bob", "alice", "budget.csv"),
-              ("alice", "bob", "design.pdf")]
+    events = [("hamza", "ayesha", "project_report.txt"), ("ayesha", "hamza", "budget.csv"),
+              ("hamza", "ayesha", "design.pdf")]
     for s, r, f in events:
         chain.add_event({"type": "FILE_SHARED", "sender": s, "receiver": r, "file_name": f,
                          "file_sha256": hashing.sha256_bytes(f.encode())})
@@ -410,9 +410,9 @@ def task7_blockchain(path=None):
     v, probs = chain.validate()
     result(v, "Chain validation: VALID (all hashes and links correct)", probs[0] if probs else "")
 
-    section("Attack 1: change receiver of block #1 from bob to mallory")
+    section("Attack 1: change receiver of block #1 from ayesha to intruder")
     saved = json.loads(json.dumps(chain.blocks))
-    chain.blocks[1]["event"]["receiver"] = "mallory"
+    chain.blocks[1]["event"]["receiver"] = "intruder"
     v, probs = chain.validate()
     result(not v, "Chain validation: INVALID - tampering detected", "tampering NOT detected")
     for p in probs:
@@ -505,7 +505,7 @@ def sender_menu():
     banner("SENDER - Share a file securely")
     pw = ks.get_passphrase()
     ensure_pki(pw)
-    sender = ask("Sender", "alice"); receiver = ask("Receiver", "bob")
+    sender = ask("Sender", "hamza"); receiver = ask("Receiver", "ayesha")
     path = choose_file()
     c = ask("Cipher 1) AES-256-GCM  2) ChaCha20-Poly1305", "1")
     t = ask("Key protection 1) RSA-OAEP  2) X25519 ECDH+HKDF", "1")
@@ -517,7 +517,7 @@ def sender_menu():
 def receiver_menu(package=None):
     banner("RECEIVER - Verify and decrypt a package")
     pw = ks.get_passphrase()
-    receiver = ask("Receiver", "bob")
+    receiver = ask("Receiver", "ayesha")
     if package is None:
         pkgs = sorted(ks.OUTBOX.glob("*.ssp.json"), key=lambda p: p.stat().st_mtime)
         if not pkgs:
@@ -540,10 +540,10 @@ def full_demo():
     runs = [(symmetric.AES_GCM, workflow.RSA_OAEP), (symmetric.CHACHA20_POLY1305, workflow.ECDH)]
     results = []
     for cipher, transport in runs:
-        section(f"SENDER alice: {cipher} + {transport}")
-        pkg = workflow.send_file("alice", "bob", path, pw, cipher, transport, chain)
-        section("RECEIVER bob")
-        res = workflow.receive_package("bob", pkg, pw, chain)
+        section(f"SENDER hamza: {cipher} + {transport}")
+        pkg = workflow.send_file("hamza", "ayesha", path, pw, cipher, transport, chain)
+        section("RECEIVER ayesha")
+        res = workflow.receive_package("ayesha", pkg, pw, chain)
         same = res["ok"] and Path(res["output"]).read_bytes() == path.read_bytes()
         result(same, "Received file byte-identical to original", "workflow failed")
         results.append(same)
@@ -569,8 +569,8 @@ def security_tests():
         result(detected, f"{name}: attack DETECTED / blocked", f"{name}: NOT detected")
 
     section("Baseline: legitimate package")
-    pkg = workflow.send_file("alice", "bob", path, pw, chain=chain, log=quiet)
-    res = workflow.receive_package("bob", pkg, pw, chain=None, log=quiet,
+    pkg = workflow.send_file("hamza", "ayesha", path, pw, chain=chain, log=quiet)
+    res = workflow.receive_package("ayesha", pkg, pw, chain=None, log=quiet,
                                    outdir=ks.INBOX / "tests")
     result(res["ok"], "Legitimate package accepted", "baseline failed!")
     original = json.loads(Path(pkg).read_text())
@@ -582,8 +582,8 @@ def security_tests():
         out.write_text(json.dumps(p, indent=2))
         return out
 
-    section("Test 1: wrong decryption key (a private key that is not bob's)")
-    res = workflow.receive_package("bob", pkg, pw, chain=None, outdir=ks.INBOX / "tests",
+    section("Test 1: wrong decryption key (a private key that is not ayesha's)")
+    res = workflow.receive_package("ayesha", pkg, pw, chain=None, outdir=ks.INBOX / "tests",
                                    override_private_key=ks.generate_rsa())
     record("Wrong key", not res["ok"])
 
@@ -592,10 +592,10 @@ def security_tests():
         ct = bytearray(workflow.b64d(p["ciphertext"])); ct[len(ct) // 2] ^= 1
         p["ciphertext"] = workflow.b64e(bytes(ct))
     tp = tampered(flip, "ciphertext")
-    res = workflow.receive_package("bob", tp, pw, outdir=ks.INBOX / "tests")
+    res = workflow.receive_package("ayesha", tp, pw, outdir=ks.INBOX / "tests")
     # defence in depth: even if the signature step were skipped, the AEAD tag rejects it
     p = json.loads(tp.read_text()); h = p["header"]
-    key = pubkey.rsa_oaep_decrypt(pki.load_private("bob", "rsa", pw),
+    key = pubkey.rsa_oaep_decrypt(pki.load_private("ayesha", "rsa", pw),
                                   workflow.b64d(h["key_transport"]["wrapped_key"]))
     try:
         symmetric.aead_decrypt(h["cipher"], key, workflow.b64d(h["nonce"]),
@@ -608,7 +608,7 @@ def security_tests():
     record("Altered ciphertext", not res["ok"] and tag_ok)
 
     section("Test 3: altered metadata (file name changed in header)")
-    res = workflow.receive_package("bob", tampered(
+    res = workflow.receive_package("ayesha", tampered(
         lambda p: p["header"].update(file_name="invoice_PAID.txt"), "header"), pw,
         outdir=ks.INBOX / "tests")
     record("Altered header", not res["ok"])
@@ -617,22 +617,22 @@ def security_tests():
     def badsig(p):
         s = bytearray(workflow.b64d(p["signature"]["value"])); s[0] ^= 0xFF
         p["signature"]["value"] = workflow.b64e(bytes(s))
-    res = workflow.receive_package("bob", tampered(badsig, "signature"), pw, outdir=ks.INBOX / "tests")
+    res = workflow.receive_package("ayesha", tampered(badsig, "signature"), pw, outdir=ks.INBOX / "tests")
     record("Invalid signature", not res["ok"])
 
-    section("Test 5: impersonation - mallory re-signs with own key + self-made 'alice' cert")
+    section("Test 5: impersonation - intruder re-signs with own key + self-made 'hamza' cert")
     def impersonate(p):
         m = ks.generate_rsa()
         ct = workflow.b64d(p["ciphertext"])
         p["signature"]["value"] = workflow.b64e(
             signatures.rsa_pss_sign(m, workflow.signed_data(p["header"], ct)))
-        p["sender_certificate"] = certs.to_pem(certs.self_signed_certificate(m, "alice")).decode()
-    res = workflow.receive_package("bob", tampered(impersonate, "impersonation"), pw,
+        p["sender_certificate"] = certs.to_pem(certs.self_signed_certificate(m, "hamza")).decode()
+    res = workflow.receive_package("ayesha", tampered(impersonate, "impersonation"), pw,
                                    outdir=ks.INBOX / "tests")
     record("Forged certificate", not res["ok"])
 
     section("Test 6: altered decrypted file (hash comparison)")
-    good = Path(workflow.receive_package("bob", pkg, pw, log=quiet, outdir=ks.INBOX / "tests")["output"])
+    good = Path(workflow.receive_package("ayesha", pkg, pw, log=quiet, outdir=ks.INBOX / "tests")["output"])
     data = bytearray(good.read_bytes()); data[0] ^= 0x20
     h = hashing.sha256_bytes(bytes(data))
     kv("Expected SHA-256", original["header"]["plaintext_sha256"]); kv("Altered SHA-256", h)
@@ -643,7 +643,7 @@ def security_tests():
     tmp.write_text(ks.AUDIT_FILE.read_text())
     tc = blockchain.AuditChain(tmp)
     target = 1 if len(tc) > 1 else 0
-    tc.blocks[target]["event"]["receiver"] = "mallory"; tc.save()
+    tc.blocks[target]["event"]["receiver"] = "intruder"; tc.save()
     v, probs = blockchain.AuditChain(tmp).validate()
     for p_ in probs:
         info("  -> " + p_)
@@ -661,7 +661,7 @@ def security_tests():
 def setup_menu():
     banner("SETUP - Create test CA and users")
     pw = ks.get_passphrase("New key-store passphrase (min 8 chars): ")
-    users = ask("Users (comma separated)", "alice,bob")
+    users = ask("Users (comma separated)", "hamza,ayesha")
     pki.setup_pki(pw, tuple(u.strip() for u in users.split(",") if u.strip()))
     if ks.AUDIT_FILE.exists():
         ks.AUDIT_FILE.unlink()

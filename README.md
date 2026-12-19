@@ -1,8 +1,13 @@
-# Secure File Sharing and Digital Authentication System
+# Qila: Secure File Sharing and Digital Authentication System
 
 BS Computer Science, 7th semester. Information Security & Cryptography semester project (30 marks).
 
-This is a Python prototype in which registered users (alice, bob) exchange files securely. Each file is
+**Qila** (Urdu for *fortress*) is a secure report exchange between a diagnostic lab and a hospital.
+**Scenario:** Hamza Raza, a lab technician at Noor Diagnostics, sends a patient's blood report to
+Dr. Ayesha Malik at Ravi Medical Centre. An intruder on the guest Wi-Fi tries to read, change or
+redirect it. (All organisations, people and patient data are fictional.)
+
+This is a Python prototype in which registered users (hamza, ayesha) exchange files securely. Each file is
 **encrypted** with authenticated encryption, the file key is **protected** with RSA-OAEP or established
 with X25519-ECDH, the sender **signs** the package, the receiver checks the sender's **X.509 certificate**,
 the **SHA-256** hash is compared after decryption, and every share is written to a **blockchain-style audit chain**.
@@ -28,7 +33,7 @@ python main.py                 # interactive, menu-driven interface
 ```
 
 ```
-   0. Setup: create test CA + users (alice, bob)
+   0. Setup: create test CA + users (hamza, ayesha)
    1. Task 1  Classical ciphers (Caesar / Vigenere)
    2. Task 2  File encryption: ChaCha20, AES-GCM, ChaCha20-Poly1305
    3. Task 3  SHA-256 integrity verification
@@ -45,7 +50,7 @@ python main.py                 # interactive, menu-driven interface
 ```
 
 **First run:** choose **0** and type a key-store passphrase (at least 8 characters). This creates a test
-root CA and the users alice and bob. Each user gets an RSA-3072 key pair and an X25519 key pair, and each
+root CA and the users hamza and ayesha. Each user gets an RSA-3072 key pair and an X25519 key pair, and each
 key gets a CA-signed certificate. Private keys are saved **encrypted with your passphrase** under `data/keys/`.
 
 Non-interactive runs (useful during the evaluation demo):
@@ -78,20 +83,30 @@ python -m unittest discover -s tests -t . -v
 
 ### Web version (Vercel)
 
-`app.py` is a Flask web app over the same project code. Every task has its own page
-with inputs, results and a "How it works" box:
+`app.py` is a Flask web app over the same project code (live: https://is-project-iota.vercel.app).
 
-* Task 1: Caesar/Vigenère with your own text, brute force and letter frequencies
-* Task 2: encrypt a message or file with AES-GCM, ChaCha20-Poly1305 or raw ChaCha20, then decrypt with
-  the right key, a wrong key, a flipped bit or a changed header, and try to reuse a nonce
-* Task 3: SHA-256 of original and received text/files, MATCH/MISMATCH, avalanche effect
-* Task 4: RSA key generation + RSA-OAEP key wrapping, step-by-step textbook RSA, ElGamal, MITM attack
-* Task 5: X25519 / P-256 ECDH + HKDF, ECC vs RSA
-* Task 6: RSA-PSS / Ed25519 sign and verify, X.509 certificate checks (valid, expired, rogue CA, ...)
-* Task 7: an editable blockchain: add blocks, change any field, validate, re-hash
-* Task 8: GCD, inverse, modular exponentiation, Miller-Rabin, GF(p), GF(2^8), elliptic-curve points
-* Secure file sharing: the full alice → bob workflow, with an optional attack by Mallory
-* Attack lab: runs 9 security tests at once; Terminal output: the CLI demos
+* **Home page**: the Qila story, an animated diagram of one transfer, the security guarantees and an
+  audit chain mined in the browser.
+* **Sign up / Sign in**: signing up generates an RSA-3072 and an X25519 key pair for the user, the
+  Qila Root CA issues an X.509 certificate for each, the private keys are stored as PKCS#8 encrypted
+  with the user's password, and the password itself is stored only as an scrypt hash. Three demo
+  accounts (Hamza Raza, Dr. Ayesha Malik, Dr. Usman Qureshi, password `qila-demo-2026`) can be
+  created with one click.
+* **Send a report**: pick a recipient, drop a file (up to 1 MB), choose AES-256-GCM or
+  ChaCha20-Poly1305 and RSA-OAEP or X25519+HKDF. The recipient's certificate is checked first (an
+  option simulates a man-in-the-middle certificate swap, which stops the transfer).
+* **Inbox**: open a report to run the six receiver checks (addressed to me, sender certificate,
+  RSA-PSS signature, key recovery, AEAD tag, SHA-256), preview and download the decrypted file, or
+  pick an attack (flipped bit, changed header, damaged signature, forged certificate, wrong key).
+* **Audit chain**: every sign-up, transfer, opening and rejection is a mined block; edit a copy of
+  history and validate it to see tampering detected.
+* **Keys and certificates**, **Directory**, **Security tests** (10 attacks against your own account),
+  **Crypto lab** (one page per Task 1 to 8) and **Console output** (the CLI demos).
+
+The server is stateless (`securefs/service.py`, `securefs/qila_api.py`): the browser keeps the
+network directory, inboxes and audit chain in localStorage and sends what each request needs.
+Prototype limitation: the CA private key travels with that directory, encrypted with a random
+organisation secret; a real deployment would keep the CA key offline and the directory on a server.
 
 ```bash
 pip install -r requirements.txt
@@ -121,12 +136,12 @@ Open `notebook/SecureFileSharing_Colab.ipynb` in Colab and choose *Runtime → R
 ## 4. Secure workflow (suggested demonstration flow)
 
 ```
-SENDER (alice)                                         RECEIVER (bob)
-1 verify bob's certificate against the CA (anti-MITM)  1 check package is addressed to bob
-2 SHA-256 of the original file                         2 verify alice's certificate against the CA
+SENDER (hamza)                                         RECEIVER (ayesha)
+1 verify ayesha's certificate against the CA (anti-MITM)  1 check package is addressed to ayesha
+2 SHA-256 of the original file                         2 verify hamza's certificate against the CA
 3 fresh 256-bit key + 96-bit nonce (os.urandom)        3 verify RSA-PSS signature
 4 AES-256-GCM or ChaCha20-Poly1305, header as AAD      4 recover key (RSA-OAEP or X25519 + HKDF)
-5 protect key: RSA-OAEP(bob) or ephemeral X25519 ECDH  5 AEAD decrypt (tag check)
+5 protect key: RSA-OAEP(ayesha) or ephemeral X25519 ECDH  5 AEAD decrypt (tag check)
 6 RSA-PSS sign (header || SHA-256(ciphertext))         6 recompute SHA-256 and compare
 7 write package, add audit block                       7 save file, add audit block, validate chain
 ```
@@ -147,7 +162,9 @@ Package file `outbox/<file>.<id>.ssp.json`:
 ```
 SecureFileSharing/
 ├── main.py                 menu-driven interface and --demo runner
-├── app.py                  Flask web front end (deployed on Vercel)
+├── app.py                  Flask web app (deployed on Vercel)
+├── web/index.html          the Qila front end (home, sign in, app, crypto lab)
+├── public/img/             photos (Shixart1985, CC BY 2.0, via Wikimedia Commons)
 ├── vercel.json             Vercel function settings
 ├── notebook/               Google Colab notebook
 ├── requirements.txt
@@ -165,7 +182,10 @@ SecureFileSharing/
 │   ├── keystore.py         key generation, passphrase-encrypted PEM storage, paths
 │   ├── blockchain.py       Task 7  hash-chained audit log
 │   ├── crypto_math.py      Task 8  GCD, inverse, modpow, Miller-Rabin, GF(p), GF(2^8), toy curve
-│   ├── workflow.py         sender/receiver protocol
+│   ├── workflow.py         sender/receiver protocol (command line)
+│   ├── service.py          stateless accounts and transfers for the web app
+│   ├── qila_api.py         web API: sign up, sign in, send, open, audit chain
+│   ├── webapi.py           web API for the Crypto lab (Tasks 1 to 8)
 │   └── demos.py            all demonstrations + security tests
 ├── tests/                  45 unittest tests (RFC/FIPS test vectors included)
 ├── samples/                sample input files (project_report.txt, salaries.csv, binary_sample.bin)

@@ -21,23 +21,23 @@ def setUpModule():
 
 class TestRSA(unittest.TestCase):
     def test_oaep_wrap_unwrap(self):
-        priv = pki.load_private("bob", "rsa", PASSPHRASE)
+        priv = pki.load_private("ayesha", "rsa", PASSPHRASE)
         k = symmetric.generate_key()
         w = pubkey.rsa_oaep_encrypt(priv.public_key(), k)
         self.assertEqual(pubkey.rsa_oaep_decrypt(priv, w), k)
         with self.assertRaises(ValueError):
-            pubkey.rsa_oaep_decrypt(pki.load_private("alice", "rsa", PASSPHRASE), w)
+            pubkey.rsa_oaep_decrypt(pki.load_private("hamza", "rsa", PASSPHRASE), w)
 
     def test_private_keys_encrypted_on_disk(self):
-        pem = ks.user_key_path("alice", "rsa").read_bytes()
+        pem = ks.user_key_path("hamza", "rsa").read_bytes()
         self.assertIn(b"ENCRYPTED PRIVATE KEY", pem)
         with self.assertRaises((ValueError, TypeError)):
-            ks.load_private_key(ks.user_key_path("alice", "rsa"), b"wrong-passphrase")
+            ks.load_private_key(ks.user_key_path("hamza", "rsa"), b"wrong-passphrase")
 
 
 class TestSignatures(unittest.TestCase):
     def test_rsa_pss(self):
-        priv = pki.load_private("alice", "rsa", PASSPHRASE)
+        priv = pki.load_private("hamza", "rsa", PASSPHRASE)
         s = signatures.rsa_pss_sign(priv, b"data")
         self.assertTrue(signatures.rsa_pss_verify(priv.public_key(), s, b"data"))
         self.assertFalse(signatures.rsa_pss_verify(priv.public_key(), s, b"Data"))
@@ -56,24 +56,24 @@ class TestCertificates(unittest.TestCase):
         self.ca_key = ks.load_private_key(ks.CA_KEY_PATH, PASSPHRASE)
 
     def test_user_certs_valid(self):
-        for u in ("alice", "bob"):
+        for u in ("hamza", "ayesha"):
             for kind in ("rsa", "x25519"):
                 ok, checks = certs.verify_certificate(pki.load_cert(u, kind), self.ca, u)
                 self.assertTrue(ok, checks)
 
     def test_identity_mismatch(self):
-        self.assertFalse(certs.verify_certificate(pki.load_cert("bob", "rsa"), self.ca, "alice")[0])
+        self.assertFalse(certs.verify_certificate(pki.load_cert("ayesha", "rsa"), self.ca, "hamza")[0])
 
     def test_expired(self):
         k = ks.generate_rsa(2048)
-        c = certs.issue_certificate(self.ca_key, self.ca, "alice", k.public_key(), days=1,
+        c = certs.issue_certificate(self.ca_key, self.ca, "hamza", k.public_key(), days=1,
                                     not_before=dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=10))
-        self.assertFalse(certs.verify_certificate(c, self.ca, "alice")[0])
+        self.assertFalse(certs.verify_certificate(c, self.ca, "hamza")[0])
 
     def test_untrusted_issuer(self):
         k = ks.generate_rsa(2048)
-        self.assertFalse(certs.verify_certificate(certs.self_signed_certificate(k, "alice"),
-                                                  self.ca, "alice")[0])
+        self.assertFalse(certs.verify_certificate(certs.self_signed_certificate(k, "hamza"),
+                                                  self.ca, "hamza")[0])
 
 
 class TestAuditChain(unittest.TestCase):
@@ -121,11 +121,11 @@ class TestWorkflow(unittest.TestCase):
         shutil.rmtree(cls.out)
 
     def _send(self, cipher=symmetric.AES_GCM, transport=workflow.RSA_OAEP):
-        return workflow.send_file("alice", "bob", SAMPLE, PASSPHRASE, cipher, transport,
+        return workflow.send_file("hamza", "ayesha", SAMPLE, PASSPHRASE, cipher, transport,
                                   self.chain, outdir=self.out, log=QUIET)
 
     def _recv(self, pkg, **kw):
-        return workflow.receive_package("bob", pkg, PASSPHRASE, outdir=self.out / "in",
+        return workflow.receive_package("ayesha", pkg, PASSPHRASE, outdir=self.out / "in",
                                         log=QUIET, **kw)
 
     def test_all_cipher_transport_combinations(self):
@@ -148,7 +148,7 @@ class TestWorkflow(unittest.TestCase):
         self.assertFalse(res["ok"])
 
     def test_wrong_receiver(self):
-        res = workflow.receive_package("alice", self._send(), PASSPHRASE, log=QUIET)
+        res = workflow.receive_package("hamza", self._send(), PASSPHRASE, log=QUIET)
         self.assertFalse(res["ok"])
 
     def test_altered_ciphertext(self):
@@ -171,7 +171,7 @@ class TestWorkflow(unittest.TestCase):
             m = ks.generate_rsa(2048)
             p["signature"]["value"] = workflow.b64e(signatures.rsa_pss_sign(
                 m, workflow.signed_data(p["header"], workflow.b64d(p["ciphertext"]))))
-            p["sender_certificate"] = certs.to_pem(certs.self_signed_certificate(m, "alice")).decode()
+            p["sender_certificate"] = certs.to_pem(certs.self_signed_certificate(m, "hamza")).decode()
         self.assertFalse(self._tamper(f)["ok"])
 
     def test_rejection_is_audited(self):

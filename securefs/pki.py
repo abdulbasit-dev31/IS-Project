@@ -5,7 +5,7 @@ All private keys are generated fresh and stored passphrase-encrypted."""
 from . import certificates as certs
 from . import keystore as ks
 
-DEFAULT_USERS = ("alice", "bob")
+DEFAULT_USERS = ("hamza", "ayesha")
 
 
 def setup_pki(passphrase: bytes, users=DEFAULT_USERS, log=print):

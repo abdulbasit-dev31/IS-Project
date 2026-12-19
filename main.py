@@ -11,7 +11,7 @@ from securefs import demos
 from securefs.ui import banner, bold, cyan, red
 
 MENU = [
-    ("0", "Setup: create test CA + users (alice, bob)", demos.setup_menu),
+    ("0", "Setup: create test CA + users (hamza, ayesha)", demos.setup_menu),
     ("1", "Task 1  Classical ciphers (Caesar / Vigenere)", demos.task1_classical),
     ("2", "Task 2  File encryption: ChaCha20, AES-GCM, ChaCha20-Poly1305", demos.task2_symmetric),
     ("3", "Task 3  SHA-256 integrity verification", demos.task3_hash),

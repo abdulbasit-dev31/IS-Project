@@ -239,15 +239,15 @@ def t4_elgamal():
 def t4_mitm():
     ca_key = ks.generate_rsa(2048)
     ca_cert = certs.create_ca(ca_key)
-    bob, mallory = ks.generate_rsa(2048), ks.generate_rsa(2048)
+    ayesha, intruder = ks.generate_rsa(2048), ks.generate_rsa(2048)
     secret = symmetric.generate_key()
-    stolen = pubkey.rsa_oaep_decrypt(mallory, pubkey.rsa_oaep_encrypt(mallory.public_key(), secret))
-    bob_cert = certs.issue_certificate(ca_key, ca_cert, "bob", bob.public_key())
-    fake = certs.self_signed_certificate(mallory, "bob")
-    mal_cert = certs.issue_certificate(ca_key, ca_cert, "mallory", mallory.public_key())
+    stolen = pubkey.rsa_oaep_decrypt(intruder, pubkey.rsa_oaep_encrypt(intruder.public_key(), secret))
+    bob_cert = certs.issue_certificate(ca_key, ca_cert, "ayesha", ayesha.public_key())
+    fake = certs.self_signed_certificate(intruder, "ayesha")
+    mal_cert = certs.issue_certificate(ca_key, ca_cert, "intruder", intruder.public_key())
 
     def chk(c):
-        v, checks = certs.verify_certificate(c, ca_cert, "bob")
+        v, checks = certs.verify_certificate(c, ca_cert, "ayesha")
         return {"valid": v, "checks": [{"name": n, "ok": p, "detail": dt_} for n, p, dt_ in checks]}
 
     return jsonify(unprotected={"stolen": stolen == secret, "file_key": secret.hex()},
@@ -259,7 +259,7 @@ def t4_mitm():
 def t5():
     d = body()
     curve = d.get("curve", "x25519")
-    info = str(d.get("info", "SSP-1|file-key|alice->bob"))[:200].encode()
+    info = str(d.get("info", "SSP-1|file-key|hamza->ayesha"))[:200].encode()
     message = str(d.get("message", "Quarterly report attached."))[:500].encode()
     if curve == "p256":
         a, A = ecc.p256_keypair(); b, B = ecc.p256_keypair(); e, _ = ecc.p256_keypair()
@@ -322,7 +322,7 @@ def t6_sign():
 @bp.post("/api/t6/cert")
 def t6_cert():
     d = body()
-    name = "".join(ch for ch in str(d.get("name", "alice")) if ch.isalnum())[:30] or "alice"
+    name = "".join(ch for ch in str(d.get("name", "hamza")) if ch.isalnum())[:30] or "hamza"
     scenario = d.get("scenario", "valid")
     ca_key = ks.generate_rsa(2048)
     ca = certs.create_ca(ca_key)
@@ -337,7 +337,7 @@ def t6_cert():
     elif scenario == "selfsigned":
         c = certs.self_signed_certificate(user_key, name)
     elif scenario == "wrong_identity":
-        c = certs.issue_certificate(ca_key, ca, "mallory", user_key.public_key())
+        c = certs.issue_certificate(ca_key, ca, "intruder", user_key.public_key())
     else:
         c = certs.issue_certificate(ca_key, ca, name, user_key.public_key())
     v, checks = certs.verify_certificate(c, ca, expected)
@@ -371,8 +371,8 @@ def t7_add():
         return err("chain limited to 30 blocks in the demo")
     ev = d.get("event", {})
     file_name = str(ev.get("file_name", "file.txt"))[:60]
-    event = {"type": "FILE_SHARED", "sender": str(ev.get("sender", "alice"))[:20],
-             "receiver": str(ev.get("receiver", "bob"))[:20], "file_name": file_name,
+    event = {"type": "FILE_SHARED", "sender": str(ev.get("sender", "hamza"))[:20],
+             "receiver": str(ev.get("receiver", "ayesha"))[:20], "file_name": file_name,
              "file_sha256": hashing.sha256_bytes(str(ev.get("content", file_name)).encode())}
     t = time.perf_counter()
     b = c.add_event(event)
@@ -497,24 +497,24 @@ def secure_share(lock, passphrase, ensure_pki):
         sender, receiver = [], []
 
         if attack == "mitm_fake_receiver_cert":
-            mallory = ks.generate_rsa(2048)
-            fake = certs.self_signed_certificate(mallory, "bob")
-            v, checks = certs.verify_certificate(fake, pki.load_ca_cert(), "bob")
-            sender.append({"status": "info", "text": "Mallory intercepts the directory and hands alice a "
-                                                     "certificate for 'bob' that contains MALLORY's public key"})
+            intruder = ks.generate_rsa(2048)
+            fake = certs.self_signed_certificate(intruder, "ayesha")
+            v, checks = certs.verify_certificate(fake, pki.load_ca_cert(), "ayesha")
+            sender.append({"status": "info", "text": "Intruder intercepts the directory and hands hamza a "
+                                                     "certificate for 'ayesha' that contains INTRUDER's public key"})
             for n, p, x in checks:
                 sender.append({"status": "pass" if p else "fail", "text": f"{n}: {x}"})
-            sender.append({"status": "fail", "text": "Receiver certificate invalid, so alice REFUSES to send. "
+            sender.append({"status": "fail", "text": "Receiver certificate invalid, so hamza REFUSES to send. "
                                                      "The man-in-the-middle attack is blocked."})
             return jsonify(accepted=False, blocked_at="sender", sender=sender, receiver=[],
                            attack=attack, chain_tail=chain.blocks[-3:])
 
-        pkg = workflow.send_file("alice", "bob", path, passphrase, cipher, transport, chain,
+        pkg = workflow.send_file("hamza", "ayesha", path, passphrase, cipher, transport, chain,
                                  log=lambda s: sender.append(s))
         p = json.loads(Path(pkg).read_text())
         attack_note = None
         override = None
-        who = "bob"
+        who = "ayesha"
         if attack == "flip_ciphertext":
             b = bytearray(b64d(p["ciphertext"])); b[len(b) // 2] ^= 1; p["ciphertext"] = b64e(bytes(b))
             attack_note = "Attacker flipped 1 bit of the encrypted file in transit"
@@ -528,14 +528,14 @@ def secure_share(lock, passphrase, ensure_pki):
             m = ks.generate_rsa(2048)
             p["signature"]["value"] = b64e(signatures.rsa_pss_sign(
                 m, workflow.signed_data(p["header"], b64d(p["ciphertext"]))))
-            p["sender_certificate"] = certs.to_pem(certs.self_signed_certificate(m, "alice")).decode()
-            attack_note = "Mallory re-signed the package with her own key and a home-made 'alice' certificate"
+            p["sender_certificate"] = certs.to_pem(certs.self_signed_certificate(m, "hamza")).decode()
+            attack_note = "Intruder re-signed the package with their own key and a home-made 'hamza' certificate"
         elif attack == "wrong_key":
             override = ks.generate_rsa(2048) if transport == workflow.RSA_OAEP else ks.generate_x25519()
-            attack_note = "Receiver tries to decrypt with a private key that is NOT bob's"
+            attack_note = "Receiver tries to decrypt with a private key that is NOT ayesha's"
         elif attack == "wrong_receiver":
-            who = "alice"
-            attack_note = "The package is opened by alice instead of the intended receiver bob"
+            who = "hamza"
+            attack_note = "The package is opened by hamza instead of the intended receiver ayesha"
         Path(pkg).write_text(json.dumps(p, indent=2))
         res = workflow.receive_package(who, pkg, passphrase, chain, log=lambda s: receiver.append(s),
                                        override_private_key=override)

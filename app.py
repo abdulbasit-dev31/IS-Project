@@ -1,11 +1,16 @@
-"""Web front end (Flask) for the Secure File Sharing project, deployable on Vercel.
+"""Qila web app (Flask), deployable on Vercel.
 
 Vercel detects the Flask app named `app` in this root app.py automatically.
 
-Every button runs the same demonstration code as the command-line version and
-shows its console output. Keys, certificates and the audit chain live in a
-temporary directory; the key-store passphrase is random per server instance
-(nothing secret is hard-coded).
+* "/" serves the single-page front end (web/index.html): home page, sign up /
+  sign in, and the app (send, inbox, audit chain, keys, crypto lab).
+* /api/org, /api/auth, /api/transfer, /api/audit (securefs/qila_api.py) are the
+  stateless account and transfer service: the browser keeps the directory.
+* /api/t1 ... /api/t8 (securefs/webapi.py) power the Crypto lab pages.
+* /api/run/<demo> runs the command-line demos and returns their output.
+
+Nothing secret is hard-coded: keys are generated at run time and the demo
+key-store passphrase is random per server instance.
 """
 import contextlib
 import io
@@ -23,15 +28,18 @@ os.environ.setdefault("SSP_PASSPHRASE", secrets.token_hex(16))
 os.environ.pop("FORCE_COLOR", None)
 os.environ["NO_COLOR"] = "1"
 
-from flask import Flask, Response, jsonify, request  # noqa: E402
+from flask import Flask, Response, jsonify, request, send_from_directory  # noqa: E402
 
 from securefs import blockchain, demos, hashing, keystore as ks, pki, symmetric, workflow  # noqa: E402
-from securefs.web_page import PAGE  # noqa: E402
+PAGE = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+IMG_DIR = ROOT / "public" / "img"
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder=None)
 from securefs.webapi import bp as webapi_bp, secure_share  # noqa: E402
 app.register_blueprint(webapi_bp)
-app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024        # 2 MB uploads
+from securefs.qila_api import bp as qila_bp  # noqa: E402
+app.register_blueprint(qila_bp)
+app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024        # 4 MB requests (1 MB files, base64 + records)
 LOCK = threading.Lock()                                     # demos share module state
 PASS = os.environ["SSP_PASSPHRASE"].encode()
 
@@ -65,11 +73,18 @@ def index():
     return Response(PAGE, mimetype="text/html")
 
 
+@app.get("/img/<path:name>")
+def img(name):
+    # on Vercel the files in public/ are served by the CDN; this route is for local runs
+    return send_from_directory(IMG_DIR, name, max_age=86400)
+
+
 @app.get("/favicon.ico")
 def favicon():
-    svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
-           '<text y=".9em" font-size="90">🔐</text></svg>')
-    return Response(svg, mimetype="image/svg+xml")
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" '
+           'fill="#132a45"/><path d="M8 32V14h4v-4h3.5v4h3v-4h3v4h3v-4H28v4h4v18z" fill="#b4532a"/>'
+           '<path d="M20 19.5a3.2 3.2 0 0 0-1.6 6v4.5h3.2v-4.5a3.2 3.2 0 0 0-1.6-6z" fill="#fbf8f3"/></svg>')
+    return Response(svg, mimetype="image/svg+xml", headers={"Cache-Control": "public, max-age=86400"})
 
 
 @app.post("/api/run/<name>")
@@ -113,8 +128,8 @@ def share():
     def flow():
         _ensure_pki()
         chain = blockchain.AuditChain(ks.AUDIT_FILE)
-        print(f"--- SENDER alice: {cipher} + {transport} ---")
-        pkg = workflow.send_file("alice", "bob", path, PASS, cipher, transport, chain)
+        print(f"--- SENDER hamza: {cipher} + {transport} ---")
+        pkg = workflow.send_file("hamza", "ayesha", path, PASS, cipher, transport, chain)
         if tamper != "none":
             import json
             p = json.loads(Path(pkg).read_text())
@@ -128,8 +143,8 @@ def share():
                 p["header"]["file_name"] = "invoice_PAID.txt"
             Path(pkg).write_text(json.dumps(p))
             print(f"\n  !! Attacker modified the package in transit: {tamper}")
-        print("\n--- RECEIVER bob ---")
-        res = workflow.receive_package("bob", pkg, PASS, chain)
+        print("\n--- RECEIVER ayesha ---")
+        res = workflow.receive_package("ayesha", pkg, PASS, chain)
         print()
         print(("  [PASS] FILE ACCEPTED - confidential, authentic, unmodified") if res["ok"]
               else "  [FAIL] FILE REJECTED - see failed check above")

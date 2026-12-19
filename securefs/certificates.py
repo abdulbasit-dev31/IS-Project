@@ -1,7 +1,7 @@
 """Task 6 - X.509 public-key certificates and a tiny test Certificate Authority.
 
 The CA (self-signed root) issues end-entity certificates that bind a user
-identity (CN=alice, O=...) to that user's RSA or X25519 public key.
+identity (CN=hamza, O=...) to that user's RSA or X25519 public key.
 verify_certificate() checks: issuer + CA signature, validity period,
 expected identity, end-entity (not CA) and key-usage.
 """
@@ -13,7 +13,8 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa, x25519
 from cryptography.x509.oid import NameOID
 
-ORG = "BSCS7 Secure File Sharing Lab"
+ORG = "Qila Health Network"
+CA_CN = "Qila Root CA"
 
 
 def _name(cn):
@@ -28,7 +29,7 @@ def _now():
     return dt.datetime.now(dt.timezone.utc)
 
 
-def create_ca(ca_key, cn="SFS Test Root CA", days=3650):
+def create_ca(ca_key, cn=CA_CN, days=3650):
     now = _now()
     ski = x509.SubjectKeyIdentifier.from_public_key(ca_key.public_key())
     return (x509.CertificateBuilder()
@@ -74,7 +75,7 @@ def self_signed_certificate(key, cn, days=365):
     """What an attacker can make: looks like a cert, but no trusted CA signed it."""
     now = _now()
     return (x509.CertificateBuilder()
-            .subject_name(_name(cn)).issuer_name(_name("SFS Test Root CA"))  # forged issuer name
+            .subject_name(_name(cn)).issuer_name(_name(CA_CN))  # forged issuer name
             .public_key(key.public_key())
             .serial_number(x509.random_serial_number())
             .not_valid_before(now - dt.timedelta(minutes=5))
