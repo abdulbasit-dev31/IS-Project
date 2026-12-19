@@ -1168,7 +1168,7 @@ function showPage(pg,sub){
   $('me-av').outerHTML=avatar(u).replace('class="av"','class="av" id="me-av"');$('me-name').textContent=u.name;$('me-role').textContent=u.role;$('sb-org').textContent=u.organisation;
   updateBadge();window.scrollTo(0,0);
   ({dashboard:renderDash,send:renderSend,inbox:renderInbox,audit:renderAudit,keys:renderKeys,people:renderPeople,lab:()=>showLab(sub||'t1'),tests:()=>{},console:()=>{}})[pg]()}
-function updateBadge(){const n=DB.packages.filter(p=>p.to===SES.u&&p.status==='new').length;const b=$('sb-new');b.hidden=!n;b.textContent=n}
+function updateBadge(){if(!SES)return;const n=DB.packages.filter(p=>p.to===SES.u&&p.status==='new').length;const b=$('sb-new');b.hidden=!n;b.textContent=n}
 
 /* ---------------- dashboard ---------------- */
 function chainEvents(){return (DB.chain||[]).map(b=>({...b.event,index:b.index,time:b.timestamp,hash:b.hash}))}
